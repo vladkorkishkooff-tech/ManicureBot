@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Мастера{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+    <h2>Мастера</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMasterModal">+ Добавить</button>
+</div>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Специальность</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for master in masters %}
+        <tr>
+            <td>{{ master.name }}</td>
+            <td>{{ master.specialty or '-' }}</td>
+            <td>
+                {% if master.is_available %}
+                <span class="badge bg-success">Доступен</span>
+                {% else %}
+                <span class="badge bg-danger">Недоступен</span>
+                {% endif %}
+            </td>
+            <td>
+                <button class="btn btn-sm btn-warning edit-master" 
+                        data-id="{{ master.id }}" 
+                        data-name="{{ master.name }}" 
+                        data-specialty="{{ master.specialty }}"
+                        data-available="{{ master.is_available }}">Изменить</button>
+                <button class="btn btn-sm btn-danger delete-master" data-id="{{ master.id }}">Отключить</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Modal Add -->
+<div class="modal fade" id="addMasterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить мастера</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addMasterForm">
+                    <div class="mb-2">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Специальность</label>
+                        <input type="text" class="form-control" name="specialty">
+                    </div>
+                    <div class="mb-2 form-check">
+                        <input type="checkbox" class="form-check-input" name="is_available" checked>
+                        <label class="form-check-label">Доступен</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="addMaster()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal fade" id="editMasterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Изменить мастера</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editMasterForm">
+                    <input type="hidden" id="editMasterId">
+                    <div class="mb-2">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control" id="editMasterName" name="name" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Специальность</label>
+                        <input type="text" class="form-control" id="editMasterSpecialty" name="specialty">
+                    </div>
+                    <div class="mb-2 form-check">
+                        <input type="checkbox" class="form-check-input" id="editMasterAvailable" name="is_available">
+                        <label class="form-check-label">Доступен</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveMaster()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.edit-master').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('editMasterId').value = btn.dataset.id;
+        document.getElementById('editMasterName').value = btn.dataset.name;
+        document.getElementById('editMasterSpecialty').value = btn.dataset.specialty || '';
+        document.getElementById('editMasterAvailable').checked = btn.dataset.available === 'True';
+        new bootstrap.Modal(document.getElementById('editMasterModal')).show();
+    });
+});
+
+document.querySelectorAll('.delete-master').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        if (!confirm('Отключить мастера? История записей сохранится.')) return;
+        await fetch(`/api/masters/${btn.dataset.id}`, { method: 'DELETE' });
+        location.reload();
+    });
+});
+
+async function addMaster() {
+    const form = document.getElementById('addMasterForm');
+    await fetch('/api/masters', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: form.name.value,
+            specialty: form.specialty.value,
+            is_available: form.is_available.checked
+        })
+    });
+    location.reload();
+}
+
+async function saveMaster() {
+    const id = document.getElementById('editMasterId').value;
+    await fetch(`/api/masters/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: document.getElementById('editMasterName').value,
+            specialty: document.getElementById('editMasterSpecialty').value,
+            is_available: document.getElementById('editMasterAvailable').checked
+        })
+    });
+    location.reload();
+}
+</script>
+{% endblock %}

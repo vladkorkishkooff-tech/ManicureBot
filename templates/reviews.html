@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Отзывы - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Отзывы клиентов</h1>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Общая средняя оценка</h5>
+                    <p class="card-text display-6">
+                        {% if stats.overall_average %}
+                            {{ "%.1f"|format(stats.overall_average) }} ⭐
+                        {% else %}
+                            Нет отзывов
+                        {% endif %}
+                    </p>
+                    <p class="text-muted">Всего отзывов: {{ stats.total_reviews }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">По мастерам</h5>
+                    {% if stats.by_master %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Мастер</th>
+                                    <th>Средняя оценка</th>
+                                    <th>Отзывов</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for master in stats.by_master %}
+                                <tr>
+                                    <td>{{ master.master_name }}</td>
+                                    <td>
+                                        {% if master.average_rating %}
+                                            {{ "%.1f"|format(master.average_rating) }} ⭐
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ master.review_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-muted">Нет данных</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список отзывов -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Последние отзывы</h5>
+        </div>
+        <div class="card-body">
+            {% if reviews %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Клиент</th>
+                                <th>Мастер</th>
+                                <th>Услуга</th>
+                                <th>Оценка</th>
+                                <th>Комментарий</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for review in reviews %}
+                            <tr>
+                                <td>{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                <td>{{ review.appointment.client_name }}</td>
+                                <td>{{ review.appointment.master.name if review.appointment.master else '-' }}</td>
+                                <td>{{ review.appointment.service.name if review.appointment.service else '-' }}</td>
+                                <td>
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}⭐{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% if review.comment %}
+                                        {{ review.comment[:50] }}{% if review.comment|length > 50 %}...{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Без комментария</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted text-center">Пока нет отзывов</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

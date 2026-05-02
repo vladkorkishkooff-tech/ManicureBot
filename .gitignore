@@ -1,0 +1,77 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment variables
+.env
+
+# Database
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# Process files
+*.pid
+
+# Coverage reports
+.coverage
+coverage/
+htmlcov/
+.tox/
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# FastAPI docs
+docs/
+
+# Local configs
+config_local.py
+
+# Raw portfolio sources
+portfolio/0502/

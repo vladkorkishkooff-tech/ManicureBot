@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Услуги{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+    <h2>Услуги</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">+ Добавить</button>
+</div>
+
+<table class="table mt-3 align-middle">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Цена</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for service in services %}
+        <tr>
+            <td>{{ service.name }}</td>
+            <td>{{ service.description or '-' }}</td>
+            <td>
+                {% if service.base_price == service.base_price|int %}
+                {{ service.base_price|int }} руб.
+                {% else %}
+                {{ service.base_price }} руб.
+                {% endif %}
+            </td>
+            <td>
+                {% if service.is_active %}
+                <span class="badge bg-success">Активна</span>
+                {% else %}
+                <span class="badge bg-danger">Неактивна</span>
+                {% endif %}
+            </td>
+            <td>
+                <button class="btn btn-sm btn-warning edit-service"
+                        data-id="{{ service.id }}"
+                        data-name="{{ service.name }}"
+                        data-description="{{ service.description }}"
+                        data-price="{{ service.base_price }}"
+                        data-active="{{ service.is_active }}">Изменить</button>
+                <button class="btn btn-sm btn-danger delete-service" data-id="{{ service.id }}">Отключить</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="modal fade" id="addServiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить услугу</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addServiceForm">
+                    <div class="mb-2">
+                        <label class="form-label">Название</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Цена (руб.)</label>
+                        <input type="number" class="form-control" name="base_price" value="0" min="0" step="0.01" required>
+                    </div>
+                    <div class="mb-2 form-check">
+                        <input type="checkbox" class="form-check-input" name="is_active" checked>
+                        <label class="form-check-label">Активна</label>
+                    </div>
+                </form>
+                <div id="serviceFormError" class="alert alert-danger d-none mb-0"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="addService()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editServiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Изменить услугу</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editServiceForm">
+                    <input type="hidden" id="editServiceId">
+                    <div class="mb-2">
+                        <label class="form-label">Название</label>
+                        <input type="text" class="form-control" id="editServiceName" name="name" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" id="editServiceDescription" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Цена (руб.)</label>
+                        <input type="number" class="form-control" id="editServicePrice" name="base_price" min="0" step="0.01" required>
+                    </div>
+                    <div class="mb-2 form-check">
+                        <input type="checkbox" class="form-check-input" id="editServiceActive" name="is_active">
+                        <label class="form-check-label">Активна</label>
+                    </div>
+                </form>
+                <div id="editServiceFormError" class="alert alert-danger d-none mb-0"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveService()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+function showFormError(elementId, message) {
+    const errorBox = document.getElementById(elementId);
+    errorBox.textContent = message;
+    errorBox.classList.remove('d-none');
+}
+
+function hideFormError(elementId) {
+    document.getElementById(elementId).classList.add('d-none');
+}
+
+document.querySelectorAll('.edit-service').forEach(btn => {
+    btn.addEventListener('click', () => {
+        hideFormError('editServiceFormError');
+        document.getElementById('editServiceId').value = btn.dataset.id;
+        document.getElementById('editServiceName').value = btn.dataset.name;
+        document.getElementById('editServiceDescription').value = btn.dataset.description || '';
+        document.getElementById('editServicePrice').value = btn.dataset.price;
+        document.getElementById('editServiceActive').checked = btn.dataset.active === 'True';
+        new bootstrap.Modal(document.getElementById('editServiceModal')).show();
+    });
+});
+
+document.querySelectorAll('.delete-service').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        if (!confirm('Отключить услугу? История записей сохранится.')) return;
+        const response = await fetch(`/api/services/${btn.dataset.id}`, { method: 'DELETE' });
+        if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            alert(payload.detail || 'Не удалось отключить услугу');
+            return;
+        }
+        location.reload();
+    });
+});
+
+async function addService() {
+    hideFormError('serviceFormError');
+    const form = document.getElementById('addServiceForm');
+    const response = await fetch('/api/services', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: form.name.value,
+            description: form.description.value,
+            base_price: parseFloat(form.base_price.value),
+            is_active: form.is_active.checked
+        })
+    });
+
+    if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        showFormError('serviceFormError', payload.detail || 'Не удалось создать услугу');
+        return;
+    }
+
+    location.reload();
+}
+
+async function saveService() {
+    hideFormError('editServiceFormError');
+    const id = document.getElementById('editServiceId').value;
+    const response = await fetch(`/api/services/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            name: document.getElementById('editServiceName').value,
+            description: document.getElementById('editServiceDescription').value,
+            base_price: parseFloat(document.getElementById('editServicePrice').value),
+            is_active: document.getElementById('editServiceActive').checked
+        })
+    });
+
+    if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        showFormError('editServiceFormError', payload.detail || 'Не удалось обновить услугу');
+        return;
+    }
+
+    location.reload();
+}
+</script>
+{% endblock %}
