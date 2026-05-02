@@ -4,9 +4,7 @@ Pet-проект Telegram-бота для записи клиентов в ма�
 
 ## Demo
 
-<video src="portfolio/VideoGit.mp4" controls width="100%"></video>
-
-[Открыть видео отдельно](portfolio/VideoGit.mp4)
+https://github.com/user-attachments/assets/606b4ea7-4ebf-449b-af3e-544cfb1f161e
 
 ### Admin Panel
 
