@@ -1,12 +1,12 @@
-# Telegram Booking Bot for Beauty Salon
+# Telegram-бот для записи в салон красоты
 
 Pet-проект Telegram-бота для записи клиентов в маникюрный салон с админ-панелью, календарём, отзывами, напоминаниями и миграциями базы данных.
 
-## Demo
+## Демо
 
 https://github.com/user-attachments/assets/606b4ea7-4ebf-449b-af3e-544cfb1f161e
 
-### Admin Panel
+### Админ-панель
 
 | Главная | Календарь |
 |---|---|
@@ -20,90 +20,90 @@ https://github.com/user-attachments/assets/606b4ea7-4ebf-449b-af3e-544cfb1f161e
 |---|---|
 | ![Мастера](portfolio/Мастера.png) | ![Отзывы](portfolio/Отзывы.png) |
 
-## What It Does
+## Что умеет проект
 
-**Telegram bot**
-- Persistent user menu after `/start`
-- Service, master, date and time selection
-- Client name and phone validation
-- Booking confirmation
-- Future appointment list
-- Appointment cancellation and rescheduling
-- Visit reminders
-- Review request after appointment
+**Telegram-бот**
+- Постоянное пользовательское меню после `/start`
+- Выбор услуги, мастера, даты и времени
+- Валидация имени клиента и номера телефона
+- Подтверждение записи
+- Список будущих записей
+- Отмена и перенос записи
+- Напоминания о визите
+- Запрос отзыва после посещения
 
-**Admin panel**
-- Dashboard with upcoming appointments
-- Appointment list with live refresh
-- Calendar view
-- Master and service management
-- Reviews and rating stats
-- API endpoints for integrations
+**Админ-панель**
+- Дашборд с ближайшими записями
+- Список записей с live-обновлением
+- Календарный вид
+- Управление мастерами и услугами
+- Отзывы и статистика рейтингов
+- API endpoints для интеграций
 
-**Engineering details**
-- Service layer for appointment, notification and review logic
-- SQLAlchemy models and Alembic migrations
-- Soft-disable for masters/services to preserve history
-- Unique active-slot protection against double booking
-- SQLite for local demo, PostgreSQL-ready configuration
-- Pytest coverage for core services and admin API
+**Инженерные детали**
+- Сервисный слой для логики записей, уведомлений и отзывов
+- SQLAlchemy-модели и Alembic-миграции
+- Soft-disable для мастеров и услуг с сохранением истории
+- Защита активных слотов от двойного бронирования
+- SQLite для локального демо, конфигурация готова к PostgreSQL
+- Покрытие тестами ключевых сервисов и API админ-панели
 
-## Tech Stack
+## Технологический стек
 
 - **Python**
-- **aiogram 3** — Telegram bot
-- **FastAPI** — admin panel and API
+- **aiogram 3** — Telegram-бот
+- **FastAPI** — админ-панель и API
 - **SQLAlchemy 2** — ORM
-- **Alembic** — database migrations
-- **APScheduler** — reminders and review requests
-- **Jinja2 + Bootstrap** — admin UI
-- **SQLite / PostgreSQL** — database
-- **pytest** — tests
+- **Alembic** — миграции базы данных
+- **APScheduler** — напоминания и запросы отзывов
+- **Jinja2 + Bootstrap** — интерфейс админ-панели
+- **SQLite / PostgreSQL** — база данных
+- **pytest** — тесты
 
-## Architecture
+## Архитектура
 
 ```mermaid
 flowchart LR
-    U["Client in Telegram"] --> B["aiogram Bot"]
-    B --> S["Service Layer"]
-    A["FastAPI Admin Panel"] --> S
+    U["Клиент в Telegram"] --> B["aiogram Bot"]
+    B --> S["Сервисный слой"]
+    A["FastAPI админ-панель"] --> S
     S --> DB[("SQLite / PostgreSQL")]
     SCH["APScheduler"] --> S
     SCH --> B
 ```
 
-## Project Structure
+## Структура проекта
 
 ```text
 Bot_manicure/
-├── bot.py                       # Telegram bot handlers
-├── bot_init.py                  # Bot and dispatcher initialization
-├── admin_panel.py               # FastAPI admin panel
-├── database.py                  # SQLAlchemy models and DB bootstrap
-├── scheduler.py                 # Reminders and review scheduler
+├── bot.py                       # Обработчики Telegram-бота
+├── bot_init.py                  # Инициализация бота и диспетчера
+├── admin_panel.py               # FastAPI админ-панель
+├── database.py                  # SQLAlchemy-модели и bootstrap БД
+├── scheduler.py                 # Планировщик напоминаний и отзывов
 ├── services/
-│   ├── appointment_service.py   # Booking logic
-│   ├── notification_service.py  # Telegram notifications
-│   ├── review_service.py        # Reviews
-│   └── validation.py            # Client data validation
-├── templates/                   # Admin panel templates
-├── static/                      # Static assets
-├── alembic/                     # Database migrations
-├── tests/                       # Tests
-└── portfolio/                   # Demo media for GitHub
+│   ├── appointment_service.py   # Логика записей
+│   ├── notification_service.py  # Telegram-уведомления
+│   ├── review_service.py        # Отзывы
+│   └── validation.py            # Валидация данных клиента
+├── templates/                   # Шаблоны админ-панели
+├── static/                      # Статические файлы
+├── alembic/                     # Миграции базы данных
+├── tests/                       # Тесты
+└── portfolio/                   # Демо-медиа для GitHub
 ```
 
-## Quick Start
+## Быстрый старт
 
-### 1. Install dependencies
+### 1. Установить зависимости
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure environment
+### 2. Настроить окружение
 
-Copy `.env.example` to `.env` and fill required values:
+Скопируйте `.env.example` в `.env` и заполните обязательные значения:
 
 ```env
 TELEGRAM_BOT_TOKEN=your_bot_token
@@ -118,27 +118,27 @@ SLOT_DURATION_MINUTES=30
 REMINDER_HOURS_BEFORE=24,2
 ```
 
-### 3. Prepare database
+### 3. Подготовить базу данных
 
 ```bash
 python run_migrations.py prepare
 ```
 
-### 4. Run
+### 4. Запустить проект
 
 ```bash
 python run_bot.py
 ```
 
-Admin panel: `http://localhost:8000`
+Админ-панель: `http://localhost:8000`
 
-## Database
+## База данных
 
-By default, the project uses local SQLite file `manicure_salon.db`.
+По умолчанию проект использует локальный SQLite-файл `manicure_salon.db`.
 
-Useful ways to inspect it:
+Удобные способы посмотреть базу:
 - DB Browser for SQLite
-- DBeaver / DataGrip SQLite connection
+- SQLite-подключение в DBeaver / DataGrip
 - `sqlite3` CLI:
 
 ```bash
@@ -150,57 +150,57 @@ SELECT * FROM services;
 SELECT * FROM master_services;
 ```
 
-For PostgreSQL:
+Для PostgreSQL:
 
 ```env
 DATABASE_URL=postgresql+psycopg://user:password@host:5432/dbname
 ```
 
-Then apply migrations:
+После этого примените миграции:
 
 ```bash
 alembic upgrade head
 ```
 
-## Tests
+## Тесты
 
 ```bash
 pytest -q
 ```
 
-Current checked state:
+Текущее проверенное состояние:
 
 ```text
 76 passed
 ```
 
-## Production Notes
+## Production notes
 
-This is a portfolio MVP, not a hardened SaaS product. For real production usage:
+Это портфолио-MVP, а не полностью защищённый SaaS-продукт. Для реального production-использования:
 
-- Use PostgreSQL instead of SQLite.
-- Run Alembic migrations before deployment.
-- Put the admin panel behind HTTPS and a reverse proxy.
-- Enable `ADMIN_SESSION_HTTPS_ONLY=true`.
-- Store secrets outside the repository.
-- Configure regular database backups.
-- Run only one scheduler instance to avoid duplicated reminders.
-- Consider webhook mode instead of polling for Telegram.
-- Replace `MemoryStorage` with persistent FSM storage if unfinished user flows must survive restarts.
-- Add CSRF protection and login rate limiting for the admin panel.
+- Используйте PostgreSQL вместо SQLite.
+- Запускайте Alembic-миграции перед деплоем.
+- Размещайте админ-панель за HTTPS и reverse proxy.
+- Включите `ADMIN_SESSION_HTTPS_ONLY=true`.
+- Храните секреты вне репозитория.
+- Настройте регулярные бэкапы базы данных.
+- Запускайте только один экземпляр scheduler, чтобы избежать дублирующихся напоминаний.
+- Рассмотрите webhook-режим вместо polling для Telegram.
+- Замените `MemoryStorage` на постоянное FSM-хранилище, если незавершённые пользовательские сценарии должны переживать рестарты.
+- Добавьте CSRF-защиту и rate limiting для входа в админ-панель.
 
-## Portfolio Focus
+## Фокус для портфолио
 
-This project demonstrates:
+Проект демонстрирует:
 
-- Telegram bot UX and stateful booking flow
-- Backend service-layer design
-- Admin CRUD and calendar interface
-- Database modeling with migrations
-- Appointment conflict prevention
-- Automated reminders and reviews
-- Practical testing of business logic and API endpoints
+- UX Telegram-бота и stateful-сценарий записи
+- Проектирование backend service layer
+- CRUD админ-панели и календарный интерфейс
+- Моделирование базы данных с миграциями
+- Защиту от конфликтов записей
+- Автоматические напоминания и отзывы
+- Практическое тестирование бизнес-логики и API endpoints
 
-## License
+## Лицензия
 
 MIT
